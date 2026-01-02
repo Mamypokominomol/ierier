@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทดสอบสายตาและความแม่นยำ (Visual Accuracy Test)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #111827; 
+            color: #fff;
+            overflow: hidden;
+            user-select: none; /* ห้ามคลุมดำ */
+        }
+
+        @keyframes spin-hypno {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .hypnotic-ring {
+            border: 4px dashed rgba(59, 130, 246, 0.5);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin-hypno 4s linear infinite;
+        }
+        
+        .hypnotic-ring-2 {
+            border: 2px dashed rgba(239, 68, 68, 0.4);
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            animation: spin-hypno 3s reverse linear infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .red-dot-pulse {
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes terror-shake {
+            0%, 100% { transform: translate(0, 0) scale(1.2); }
+            10% { transform: translate(-10px, -10px) rotate(-5deg); }
+            20% { transform: translate(10px, 10px) rotate(5deg); }
+            30% { transform: translate(-10px, 10px) rotate(-5deg); }
+            40% { transform: translate(10px, -10px) rotate(5deg); }
+            50% { transform: translate(-10px, 0) rotate(-5deg) filter: invert(1); } 
+            60% { transform: translate(10px, 0) rotate(5deg); }
+        }
+
+        .shaking-hard {
+            animation: terror-shake 0.2s infinite; /* สั่นแรงขึ้นและเร็วขึ้น */
+        }
+
+        #scare-screen {
+            display: none;
+        }
+
+        #scare-screen.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center relative bg-gray-900">
+
+    <!-- ส่วนหน้ากาก -->
+    <div id="innocent-screen" class="relative z-10 flex flex-col items-center max-w-md w-full p-4">
+        
+        <h1 class="text-3xl font-light text-blue-400 mb-2 tracking-widest uppercase">Visual Focus</h1>
+        <p class="text-gray-400 text-sm mb-8 text-center">แบบทดสอบสมาธิและการแยกแยะสี (Retina Scan)</p>
+
+        <div class="relative w-64 h-64 flex items-center justify-center mb-8">
+            <div id="ring1" class="absolute w-full h-full hypnotic-ring opacity-30 transition-all duration-1000"></div>
+            <div id="ring2" class="absolute w-48 h-48 hypnotic-ring-2 opacity-30 transition-all duration-1000"></div>
+            <div id="focus-target" class="w-6 h-6 bg-red-600 rounded-full red-dot-pulse cursor-pointer shadow-[0_0_20px_rgba(220,38,38,0.6)] z-20 transition-all duration-500"></div>
+            <div class="absolute w-full h-[1px] bg-blue-500/20"></div>
+            <div class="absolute h-full w-[1px] bg-blue-500/20"></div>
+        </div>
+
+        <div id="status-text" class="h-8 text-blue-300 font-mono text-sm mb-6 flex items-center">
+            รอเริ่มการทดสอบ...
+        </div>
+
+        <button id="start-btn" class="w-64 bg-transparent border border-blue-500 text-blue-500 hover:bg-blue-500 hover:text-white font-bold py-3 px-6 rounded transition duration-300 uppercase tracking-wider text-sm">
+            START TEST
+        </button>
+
+        <p class="mt-8 text-xs text-gray-600">
+            คำแนะนำ: กรุณาเปิดเสียงและจ้องที่จุดแดงโดยไม่กระพริบตา
+        </p>
+    </div>
+
+    <!-- ส่วน Jumpscare -->
+    <div id="scare-screen" class="fixed inset-0 z-50 bg-black items-center justify-center overflow-hidden">
+        
+        <!-- !!! แก้รูปตรงนี้ !!! -->
+        <!-- เปลี่ยนลิงค์ใน src="..." เป็นลิงค์รูปของคุณได้เลย -->
+        <img src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=1000&auto=format&fit=crop" 
+             class="object-cover w-full h-full min-w-full min-h-full shaking-hard filter contrast-150 brightness-50 grayscale" 
+             style="transform: scale(1.2);"
+             alt="Scary Face">
+             
+        <div class="absolute inset-0 bg-red-600 mix-blend-overlay animate-pulse opacity-50"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- โซนใส่เสียง (AUDIO ZONE) แก้ตรงนี้ได้เลยครับ -->
+    <!-- ========================================== -->
+
+    <!-- 1. เสียงตอนผีโผล่ (Jumpscare Sound) -->
+    <audio id="scream-sound" preload="auto">
+        <!-- ลบลิงค์ข้างล่างนี้ แล้วใส่ลิงค์ไฟล์เสียงของคุณแทน (เช่น my_scream.mp3) -->
+        <source src="smile.mp3" type="audio/mpeg">
+        
+        <!-- (Backup) ลิงค์สำรองเผื่อคุณยังไม่มีไฟล์ -->
+        <source src="https://www.myinstants.com/media/sounds/scream_horror1.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- 2. เสียงตอนกำลังจ้อง (Ambient Sound) -->
+    <audio id="ambient-sound" preload="auto" loop>
+         <!-- ลบลิงค์ข้างล่างนี้ แล้วใส่ลิงค์ไฟล์เสียงของคุณแทน (เช่น my_ambient.mp3) -->
+         <source src="clock.mp3" type="audio/mpeg">
+
+         <!-- (Backup) ลิงค์สำรองเผื่อคุณยังไม่มีไฟล์ -->
+         <source src="https://www.soundjay.com/human/sounds/heartbeat-01a.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const innocentScreen = document.getElementById('innocent-screen');
+        const scareScreen = document.getElementById('scare-screen');
+        const screamSound = document.getElementById('scream-sound');
+        const ambientSound = document.getElementById('ambient-sound');
+        const statusText = document.getElementById('status-text');
+        const ring1 = document.getElementById('ring1');
+        const ring2 = document.getElementById('ring2');
+        const focusTarget = document.getElementById('focus-target');
+
+        startBtn.addEventListener('click', () => {
+            // --- เทคนิคแก้เสียงไม่ดัง ---
+            // สั่งเล่นเสียงกรี๊ดทันทีแต่ปิดเสียงไว้ (Mute) เพื่อปลดล็อค Browser Policy
+            screamSound.volume = 0; 
+            screamSound.play().then(() => {
+                // พอเล่นได้แล้ว ให้หยุดทันที แล้วรีเซ็ตเวลากลับไปที่ 0
+                setTimeout(() => {
+                    screamSound.pause();
+                    screamSound.currentTime = 0;
+                }, 100); 
+            }).catch(e => console.log("Audio unlock failed:", e));
+
+            // เริ่มเล่นเสียงหัวใจ
+            ambientSound.volume = 0.5;
+            ambientSound.play().catch(() => {});
+
+            // เริ่ม UI
+            startBtn.style.display = 'none';
+            statusText.innerText = "กำลังปรับเทียบสายตา... (Calibrating)";
+            statusText.classList.add('animate-pulse');
+
+            // Timeline 12 วินาที
+            setTimeout(() => {
+                statusText.innerText = "จ้องที่จุดแดง... ห้ามกระพริบตา";
+                statusText.style.color = "#fbbf24";
+                ring1.style.animationDuration = "2s";
+                ring2.style.animationDuration = "1.5s";
+                ring1.style.opacity = "0.6";
+            }, 2000);
+
+            setTimeout(() => {
+                statusText.innerText = "กำลังวิเคราะห์... นิ่งไว้";
+                statusText.style.color = "#f87171";
+                focusTarget.style.transform = "scale(1.5)";
+                focusTarget.style.backgroundColor = "#fff";
+                setTimeout(() => focusTarget.style.backgroundColor = "#dc2626", 200);
+                ring1.style.animationDuration = "0.5s";
+                ring1.style.borderStyle = "solid";
+                ring1.style.borderWidth = "2px";
+            }, 6000);
+
+            setTimeout(() => {
+                statusText.innerText = "พบความผิดปกติ!! (Anomaly)";
+                statusText.style.color = "red";
+                statusText.style.fontWeight = "bold";
+                ambientSound.playbackRate = 1.6;
+            }, 9000);
+
+            setTimeout(() => {
+                statusText.innerText = "...";
+                ring1.style.animationPlayState = "paused";
+                ring2.style.animationPlayState = "paused";
+                ambientSound.pause();
+            }, 11500);
+
+            setTimeout(() => {
+                triggerJumpscare();
+            }, 12000);
+        });
+
+        function triggerJumpscare() {
+            innocentScreen.style.display = 'none';
+            scareScreen.classList.add('active');
+            
+            // เปิดเสียงสุด แล้วเล่นใหม่
+            screamSound.volume = 1.0; 
+            screamSound.currentTime = 0;
+            screamSound.play().catch(e => console.log("Scream error:", e));
+
+            try {
+                if (navigator.vibrate) navigator.vibrate([500, 100, 500, 100, 1000]);
+            } catch(e){}
+
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }
+    </script>
+</body>
+</html>
